@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar Installation Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .tab {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+    }
+    .tab button {
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+    .form-section {
+      display: none;
+    }
+    .form-section.active {
+      display: block;
+    }
+    .output {
+      background-color: #eef;
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 4px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Solar Installation Calculator</h1>
+    <div class="tab">
+      <button onclick="showSection('onGrid')">On-Grid</button>
+      <button onclick="showSection('offGrid')">Off-Grid / Hybrid</button>
+    </div>
+
+    <!-- On-Grid Calculator -->
+    <div id="onGrid" class="form-section active">
+      <label>System Size (kW):
+        <select id="gridSize">
+          <option value="1">1 kW</option>
+          <option value="2">2 kW</option>
+          <option value="3">3 kW</option>
+          <option value="4">4 kW</option>
+          <option value="5">5 kW</option>
+        </select>
+      </label>
+      <label>Panel Wattage:
+        <select id="panelWatt">
+          <option value="330">330 W</option>
+          <option value="400">400 W</option>
+          <option value="500">500 W</option>
+        </select>
+      </label>
+      <button onclick="calculateOnGrid()">Calculate</button>
+      <div id="onGridResult" class="output"></div>
+    </div>
+
+    <!-- Off-Grid Calculator -->
+    <div id="offGrid" class="form-section">
+      <label>Load Requirement (kWh): <input type="number" id="loadReq" /></label>
+      <label>Backup Hours: <input type="number" id="backupHrs" /></label>
+      <label>Battery Voltage:
+        <select id="batteryVolt">
+          <option value="12">12V</option>
+          <option value="24">24V</option>
+          <option value="48">48V</option>
+        </select>
+      </label>
+      <label>Battery Ah:
+        <select id="batteryAh">
+          <option value="100">100 Ah</option>
+          <option value="150">150 Ah</option>
+          <option value="200">200 Ah</option>
+        </select>
+      </label>
+      <label>Panel Wattage:
+        <select id="offPanelWatt">
+          <option value="330">330 W</option>
+          <option value="400">400 W</option>
+          <option value="500">500 W</option>
+        </select>
+      </label>
+      <label>Sun Hours: <input type="number" id="sunHrs" value="4.5" step="0.1" /></label>
+      <button onclick="calculateOffGrid()">Calculate</button>
+      <div id="offGridResult" class="output"></div>
+    </div>
+  </div>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.form-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById(id).classList.add('active');
+    }
+
+    function calculateOnGrid() {
+      const size = parseFloat(document.getElementById('gridSize').value);
+      const watt = parseFloat(document.getElementById('panelWatt').value);
+      const panelCount = Math.ceil((size * 1000) / watt);
+      const inverterSize = size;
+      const dailyGen = size * 4; // assuming 4 hours
+
+      document.getElementById('onGridResult').innerHTML = `
+        <strong>Results:</strong><br>
+        Number of Panels: ${panelCount}<br>
+        Inverter Size: ${inverterSize.toFixed(1)} kW<br>
+        Estimated Daily Generation: ${dailyGen.toFixed(1)} kWh
+      `;
+    }
+
+    function calculateOffGrid() {
+      const load = parseFloat(document.getElementById('loadReq').value);
+      const backup = parseFloat(document.getElementById('backupHrs').value);
+      const volt = parseFloat(document.getElementById('batteryVolt').value);
+      const ah = parseFloat(document.getElementById('batteryAh').value);
+      const watt = parseFloat(document.getElementById('offPanelWatt').value);
+      const sunHrs = parseFloat(document.getElementById('sunHrs').value);
+
+      const totalWh = load * backup * 1000;
+      const batteryWh = volt * ah;
+      const batteryCount = Math.ceil(totalWh / batteryWh);
+      const dailyPanelGen = sunHrs * watt;
+      const panelCount = Math.ceil(totalWh / dailyPanelGen);
+
+      document.getElementById('offGridResult').innerHTML = `
+        <strong>Results:</strong><br>
+        Total Backup Required: ${totalWh} Wh<br>
+        Battery Bank: ${batteryCount} x ${ah}Ah (${volt}V)<br>
+        Number of Panels: ${panelCount}
+      `;
+    }
+  </script>
+</body>
+</html>
